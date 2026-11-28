@@ -1,0 +1,87 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kallimna-app
+    working_dir: /var/www/html
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - kallimna
+
+  nginx:
+    image: nginx:alpine
+    container_name: kallimna-nginx
+    ports:
+      - "8000:80"
+    volumes:
+      - .:/var/www/html
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - kallimna
+
+  mysql:
+    image: mysql:8.4
+    container_name: kallimna-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: kallimna_pro
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - kallimna
+
+  redis:
+    image: redis:7-alpine
+    container_name: kallimna-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - kallimna
+
+  reverb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kallimna-reverb
+    working_dir: /var/www/html
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8080:8080"
+    depends_on:
+      - app
+      - redis
+    networks:
+      - kallimna
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kallimna-worker
+    working_dir: /var/www/html
+    command: php artisan queue:work redis --tries=3 --backoff=3
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - app
+      - redis
+    networks:
+      - kallimna
+
+volumes:
+  mysql-data:
+
+networks:
+  kallimna:
+    driver: bridge
