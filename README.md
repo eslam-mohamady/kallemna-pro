@@ -39,3 +39,37 @@ See docs/SETUP-WINDOWS.md (Laravel Herd or manual PHP + MySQL + Redis-on-Windows
   test; a multi-region WhatsApp-scale deployment is explained, not run live.
 - Web Push (part 13) is a real browser Push API + VAPID demo, not native FCM/APNs.
 - Horizon and Redis run inside Docker on Windows, not natively.
+
+## Production & scaling
+
+- docs/PRODUCTION.md: deployment checklist, caching, secrets, backups, rollback.
+- docs/SCALING.md: how each layer grows (app, Reverb, Horizon, MySQL, Redis, files).
+- docker-compose.prod.yml: production-flavored compose (no source mounts, Horizon worker).
+- tests/k6/ws-load.js: WebSocket load test. Run with: k6 run tests/k6/ws-load.js
+
+## Tests
+
+```bash
+php artisan test
+```
+
+Feature suites cover auth, conversations, groups, messages, receipts, typing,
+media, queues, notifications, search, idempotency, and rate limiting.
+
+## The 15 parts
+
+1. Project setup + architecture
+2. Data model: users, conversations, messages
+3. Docker environment (app, nginx, MySQL, Redis)
+4. Auth with Sanctum + profiles
+5. Real-time core: Reverb + Echo (DevTools 101 proof)
+6. Messaging API + history pagination
+7. Groups + members + events
+8. Read receipts + typing indicators
+9. Presence + online status
+10. Edit/delete + soft deletes + policies
+11. Media messages (uploads + thumbnails)
+12. Queues + Redis + Horizon
+13. Notifications (database + broadcast + Web Push)
+14. Search + optimistic UI + idempotency + rate limiting
+15. Tests polish + docs + production compose + k6

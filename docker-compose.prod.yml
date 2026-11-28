@@ -1,0 +1,81 @@
+# Production-flavored compose (part 15): no source bind mounts, no dev
+# tooling, dedicated worker/reverb services. Read docs/PRODUCTION.md first.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kallimna-app-prod
+    working_dir: /var/www/html
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+    depends_on:
+      - mysql
+      - redis
+    networks:
+      - kallimna
+
+  nginx:
+    image: nginx:alpine
+    container_name: kallimna-nginx-prod
+    ports:
+      - "80:80"
+    volumes:
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - kallimna
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kallimna-worker-prod
+    working_dir: /var/www/html
+    command: php artisan horizon
+    environment:
+      APP_ENV: production
+    depends_on:
+      - redis
+      - mysql
+    networks:
+      - kallimna
+
+  reverb:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kallimna-reverb-prod
+    working_dir: /var/www/html
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+    networks:
+      - kallimna
+
+  mysql:
+    image: mysql:8.4
+    container_name: kallimna-mysql-prod
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: kallimna_pro
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - kallimna
+
+  redis:
+    image: redis:7-alpine
+    container_name: kallimna-redis-prod
+    networks:
+      - kallimna
+
+networks:
+  kallimna:
+
+volumes:
+  mysql-data:
