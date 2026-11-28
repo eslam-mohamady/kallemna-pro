@@ -8,6 +8,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Part 3 adds DemoChatSeeder.
+        $this->call(DemoChatSeeder::class);
     }
 }
