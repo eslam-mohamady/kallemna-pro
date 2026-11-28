@@ -11,6 +11,24 @@ export function initConversation(conversationId) {
             li.style.fontStyle = 'italic';
             li.style.color = '#666';
             li.textContent = message.body;
+        } else if (message.type === 'image') {
+            const img = document.createElement('img');
+            img.src = message.media_thumb_url || message.media_url;
+            img.style.maxWidth = '220px';
+            img.style.cursor = 'zoom-in';
+            img.addEventListener('click', () => window.open(message.media_url, '_blank'));
+            li.textContent = message.sender.name + ': ';
+            li.appendChild(img);
+            if (message.body) {
+                li.appendChild(document.createTextNode(' ' + message.body));
+            }
+        } else if (message.type === 'file') {
+            const link = document.createElement('a');
+            link.href = message.media_url;
+            link.textContent = message.media_original_name || 'file';
+            link.target = '_blank';
+            li.textContent = message.sender.name + ': ';
+            li.appendChild(link);
         } else {
             li.textContent = message.sender.name + ': ' + message.body;
         }
@@ -65,6 +83,28 @@ export function initConversation(conversationId) {
         li.style.opacity = state === 'read' ? '1' : '0.7';
         li.title = state;
     }
+
+    const fileInput = document.getElementById('file');
+    const fileButton = document.getElementById('send-file');
+    const progress = document.getElementById('upload-progress');
+
+    fileButton.addEventListener('click', () => {
+        if (! fileInput.files.length) {
+            return;
+        }
+        const data = new FormData();
+        data.append('file', fileInput.files[0]);
+
+        window.axios.post('/api/conversations/' + conversationId + '/media', data, {
+            onUploadProgress: (e) => {
+                progress.value = e.total ? Math.round((e.loaded / e.total) * 100) : 0;
+            },
+        }).then((response) => {
+            addMessage(response.data);
+            fileInput.value = '';
+            progress.value = 0;
+        });
+    });
 
     form.addEventListener('submit', (event) => {
         event.preventDefault();

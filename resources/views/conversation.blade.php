@@ -26,6 +26,12 @@
         <button type="submit">Send</button>
     </form>
 
+    <div>
+        <input id="file" type="file">
+        <button id="send-file" type="button">Send file</button>
+        <progress id="upload-progress" value="0" max="100"></progress>
+    </div>
+
     <script type="module">
         document.getElementById('save-token').addEventListener('click', () => {
             localStorage.setItem('token', document.getElementById('token-input').value);

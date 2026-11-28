@@ -22,6 +22,11 @@ class Message extends Model
         'body',
         'type',
         'edited_at',
+        'media_path',
+        'media_thumb_path',
+        'media_mime',
+        'media_original_name',
+        'media_size',
     ];
 
     protected function casts(): array
