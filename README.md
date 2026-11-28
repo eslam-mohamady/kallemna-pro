@@ -26,7 +26,7 @@ docker compose exec app php artisan migrate --seed
 npm install && npm run build   # or run vite inside a node container
 ```
 
-App: http://localhost:8000 - Reverb WebSocket: ws://localhost:8080 - Horizon: /horizon
+App: http://localhost:8000 - Reverb WebSocket: ws://localhost:8081 - Horizon: /horizon
 
 ## Without Docker (Windows)
 

@@ -28,7 +28,7 @@ export const options = {
 const messagesReceived = new Counter('messages_received');
 const roundTrip = new Trend('message_round_trip_ms');
 
-const REVERB_URL = __ENV.REVERB_URL || 'ws://localhost:8080/app/local-key?protocol=7&client=js&version=8.0.0';
+const REVERB_URL = __ENV.REVERB_URL || 'ws://localhost:8081/app/local-key?protocol=7&client=js&version=8.0.0';
 const CHANNEL = __ENV.CHANNEL || 'private-conversations.1';
 const TOKEN = __ENV.API_TOKEN || '';
 

@@ -49,9 +49,9 @@ services:
       dockerfile: Dockerfile
     container_name: kallimna-reverb-prod
     working_dir: /var/www/html
-    command: php artisan reverb:start --host=0.0.0.0 --port=8080
+    command: php artisan reverb:start --host=0.0.0.0 --port=8081
     ports:
-      - "8080:8080"
+      - "8081:8081"
     depends_on:
       - redis
     networks:

@@ -16,7 +16,7 @@
   long-running workers stay inside Docker or WSL2 even in this course.
 
 ## Common Windows problems (part 1, clip 10)
-- Port 8000/8080 busy: `netstat -ano | findstr :8080` then change the port.
+- Port 8000/8081 busy: `netstat -ano | findstr :8081` then change the port.
 - Firewall popup: allow PHP on private networks.
 - WSL2: localhost works, but file watching for Vite is slow - keep the code on the
   Windows filesystem and run Vite from Windows.
