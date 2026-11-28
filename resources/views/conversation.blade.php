@@ -18,6 +18,7 @@
 
     <p id="members"></p>
     <p id="online" style="color: green;"></p>
+    <p id="typing" style="color: #888; font-style: italic;"></p>
     <ul id="messages"></ul>
 
     <form id="send-form">
@@ -38,6 +39,10 @@
 
             const { initConversation } = await import('../../resources/js/chat.js');
             initConversation({{ $conversation->id }});
+
+            const { initTyping } = await import('../../resources/js/typing.js');
+            const me = await window.axios.get('/api/me');
+            initTyping({{ $conversation->id }}, me.data.id, me.data.name);
 
             const { initPresence } = await import('../../resources/js/presence.js');
             initPresence((users) => {
