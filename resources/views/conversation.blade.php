@@ -17,6 +17,7 @@
     </div>
 
     <p id="members"></p>
+    <p id="online" style="color: green;"></p>
     <ul id="messages"></ul>
 
     <form id="send-form">
@@ -37,6 +38,12 @@
 
             const { initConversation } = await import('../../resources/js/chat.js');
             initConversation({{ $conversation->id }});
+
+            const { initPresence } = await import('../../resources/js/presence.js');
+            initPresence((users) => {
+                document.getElementById('online').textContent =
+                    'Online now: ' + (users.length ? users.map((u) => u.name).join(', ') : 'nobody');
+            });
         });
     </script>
 </body>

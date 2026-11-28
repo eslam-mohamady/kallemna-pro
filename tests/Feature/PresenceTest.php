@@ -1,0 +1,46 @@
+<?php
+
+use App\Models\User;
+use Laravel\Sanctum\Sanctum;
+
+it('authorizes the presence channel and shares user data', function () {
+    $me = User::factory()->create();
+
+    Sanctum::actingAs($me);
+
+    $response = $this->postJson('/broadcasting/auth', [
+        'socket_id' => '123.456',
+        'channel_name' => 'presence-presence-online',
+    ])->assertOk();
+
+    $decoded = json_decode($response->json('channel_data'), true);
+
+    expect($decoded)->toMatchArray(['id' => $me->id, 'name' => $me->name]);
+});
+
+it('rejects guests from the presence channel', function () {
+    $this->postJson('/broadcasting/auth', [
+        'socket_id' => '123.456',
+        'channel_name' => 'presence-presence-online',
+    ])->assertForbidden();
+});
+
+it('stamps last_seen_at on api activity', function () {
+    $me = User::factory()->create(['last_seen_at' => null]);
+
+    Sanctum::actingAs($me);
+
+    $this->getJson('/api/me')->assertOk();
+
+    expect($me->fresh()->last_seen_at)->not->toBeNull();
+});
+
+it('does not restamp last_seen_at more than once per minute', function () {
+    $me = User::factory()->create(['last_seen_at' => now()->subSeconds(30)]);
+
+    Sanctum::actingAs($me);
+
+    $this->getJson('/api/me')->assertOk();
+
+    expect($me->fresh()->last_seen_at->diffInSeconds(now()))->toBeGreaterThan(25);
+});
