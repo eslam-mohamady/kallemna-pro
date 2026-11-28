@@ -24,6 +24,11 @@
     <p id="members"></p>
     <p id="online" style="color: green;"></p>
     <p id="typing" style="color: #888; font-style: italic;"></p>
+    <div id="search-box" style="margin-bottom: 12px;">
+        <input id="search-input" placeholder="Search in this conversation" size="40">
+        <ul id="search-results"></ul>
+    </div>
+
     <ul id="messages"></ul>
 
     <form id="send-form">

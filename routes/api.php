@@ -28,8 +28,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/conversations/{conversation}/messages', [MessageController::class, 'index']);
     Route::post('/conversations/{conversation}/receipts/delivered', [ReceiptController::class, 'delivered']);
     Route::post('/conversations/{conversation}/receipts/read', [ReceiptController::class, 'read']);
-    Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);
-    Route::post('/conversations/{conversation}/media', [MediaController::class, 'store']);
+    Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store'])->middleware('throttle:chat-messages');
+    Route::get('/conversations/{conversation}/search', [MessageController::class, 'search']);
+    Route::post('/conversations/{conversation}/media', [MediaController::class, 'store'])->middleware('throttle:chat-media');
     Route::post('/conversations/{conversation}/mute', [ConversationController::class, 'mute']);
     Route::get('/notifications', [\App\Http\Controllers\Api\NotificationController::class, 'index']);
     Route::post('/notifications/{id}/read', [\App\Http\Controllers\Api\NotificationController::class, 'markRead']);

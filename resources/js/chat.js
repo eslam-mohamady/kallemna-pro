@@ -109,15 +109,73 @@ export function initConversation(conversationId) {
 
     setupNotifications(conversationId);
 
+    // Part 14: optimistic send. The message renders instantly with a
+    // "sending" state; the server response reconciles it. A stable
+    // client_message_id makes retries safe (server dedupes).
     form.addEventListener('submit', (event) => {
         event.preventDefault();
+        const text = input.value;
+        if (! text.trim()) {
+            return;
+        }
+        const clientId = crypto.randomUUID();
+        const optimistic = addMessage({
+            body: text,
+            sender: { name: 'me' },
+            created_at: new Date().toISOString(),
+        });
+        optimistic.dataset.clientId = clientId;
+        optimistic.style.opacity = '0.5';
+        input.value = '';
+
         window.axios
             .post('/api/conversations/' + conversationId + '/messages', {
-                body: input.value,
+                body: text,
+                client_message_id: clientId,
             })
             .then((response) => {
-                addMessage(response.data);
-                input.value = '';
+                optimistic.style.opacity = '1';
+                optimistic.dataset.messageId = response.data.id;
+            })
+            .catch((error) => {
+                optimistic.style.opacity = '1';
+                optimistic.style.color = '#c00';
+                const retry = document.createElement('button');
+                retry.textContent = 'Retry';
+                retry.addEventListener('click', () => {
+                    retry.disabled = true;
+                    window.axios
+                        .post('/api/conversations/' + conversationId + '/messages', {
+                            body: text,
+                            client_message_id: clientId,
+                        })
+                        .then(() => {
+                            optimistic.style.color = '';
+                            retry.remove();
+                        });
+                });
+                optimistic.appendChild(retry);
+            });
+    });
+
+    // Part 14: search inside the conversation.
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+    searchInput.addEventListener('input', () => {
+        const q = searchInput.value.trim();
+        if (q.length < 2) {
+            searchResults.innerHTML = '';
+            return;
+        }
+        window.axios
+            .get('/api/conversations/' + conversationId + '/search', { params: { q } })
+            .then((response) => {
+                searchResults.innerHTML = '';
+                response.data.data.forEach((message) => {
+                    const item = document.createElement('li');
+                    item.textContent = message.body;
+                    searchResults.appendChild(item);
+                });
             });
     });
 }

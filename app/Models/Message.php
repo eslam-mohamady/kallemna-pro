@@ -19,6 +19,7 @@ class Message extends Model
     protected $fillable = [
         'conversation_id',
         'user_id',
+        'client_message_id',
         'body',
         'type',
         'edited_at',
