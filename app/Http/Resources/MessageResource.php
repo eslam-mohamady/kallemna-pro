@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Storage;
 
 class MessageResource extends JsonResource
 {
+    public static $wrap = null;
+
     public function toArray(Request $request): array
     {
         return [

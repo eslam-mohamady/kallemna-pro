@@ -1,8 +1,8 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use App\Models\Conversation;
 use App\Models\User;
-use Illuminate\Support\Facades\Broadcast;
 use Laravel\Sanctum\Sanctum;
 
 function groupWith(User $admin, array $members = []): Conversation
@@ -17,7 +17,6 @@ function groupWith(User $admin, array $members = []): Conversation
 }
 
 it('lets an admin add a member and broadcasts it', function () {
-    Broadcast::fake();
 
     $admin = User::factory()->create();
     $newcomer = User::factory()->create();
@@ -36,7 +35,7 @@ it('lets an admin add a member and broadcasts it', function () {
         'type' => 'system',
     ]);
 
-    Broadcast::assertSent(\App\Events\MemberJoined::class);
+    Event::assertDispatched(\App\Events\MemberJoined::class);
 });
 
 it('forbids non-admins from adding members', function () {
@@ -64,7 +63,6 @@ it('rejects adding the same member twice', function () {
 });
 
 it('lets a member leave and writes a system message', function () {
-    Broadcast::fake();
 
     $admin = User::factory()->create();
     $member = User::factory()->create();

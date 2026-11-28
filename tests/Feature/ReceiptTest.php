@@ -1,10 +1,10 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use App\Events\MessagesRead;
 use App\Models\Conversation;
 use App\Models\Message;
 use App\Models\User;
-use Illuminate\Support\Facades\Broadcast;
 use Laravel\Sanctum\Sanctum;
 
 function directChat(User $a, User $b): Conversation
@@ -16,7 +16,6 @@ function directChat(User $a, User $b): Conversation
 }
 
 it('marks incoming messages as delivered and broadcasts once', function () {
-    Broadcast::fake();
 
     $sender = User::factory()->create();
     $me = User::factory()->create();
@@ -36,7 +35,7 @@ it('marks incoming messages as delivered and broadcasts once', function () {
     expect(\App\Models\MessageReceipt::where('user_id', $me->id)->whereNotNull('delivered_at')->count())
         ->toBe(3);
 
-    Broadcast::assertSent(\App\Events\MessageDelivered::class);
+    Event::assertDispatched(\App\Events\MessageDelivered::class);
 });
 
 it('is idempotent: delivering twice changes nothing', function () {
@@ -56,7 +55,6 @@ it('is idempotent: delivering twice changes nothing', function () {
 });
 
 it('marks messages as read and fills delivered too', function () {
-    Broadcast::fake();
 
     $sender = User::factory()->create();
     $me = User::factory()->create();
@@ -75,7 +73,7 @@ it('marks messages as read and fills delivered too', function () {
     expect(\App\Models\MessageReceipt::where('user_id', $me->id)->whereNotNull('read_at')->count())->toBe(2);
     expect(\App\Models\MessageReceipt::where('user_id', $me->id)->whereNotNull('delivered_at')->count())->toBe(2);
 
-    Broadcast::assertSent(MessagesRead::class);
+    Event::assertDispatched(MessagesRead::class);
 });
 
 it('never marks my own messages with my receipt', function () {

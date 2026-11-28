@@ -1,15 +1,14 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use App\Models\Conversation;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 
 it('stores an image message with a thumbnail and broadcasts it', function () {
     Storage::fake('public');
-    Broadcast::fake();
 
     $me = User::factory()->create();
     $conversation = Conversation::factory()->direct()->create(['created_by' => $me->id]);
@@ -24,9 +23,9 @@ it('stores an image message with a thumbnail and broadcasts it', function () {
     expect($response->json('type'))->toBe('image');
     expect($response->json('media_url'))->not->toBeNull();
 
-    Storage::disk('public')->assertExists($response->json('media_url') ? basename($response->json('media_url')) : 'missing');
+    Storage::disk('public')->assertExists(\App\Models\Message::findOrFail($response->json('id'))->media_path);
 
-    Broadcast::assertSent(\App\Events\MessageSent::class);
+    Event::assertDispatched(\App\Events\MessageSent::class);
 });
 
 it('stores a non-image file without a thumbnail', function () {

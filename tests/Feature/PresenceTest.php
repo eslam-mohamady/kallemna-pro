@@ -15,7 +15,8 @@ it('authorizes the presence channel and shares user data', function () {
 
     $decoded = json_decode($response->json('channel_data'), true);
 
-    expect($decoded)->toMatchArray(['id' => $me->id, 'name' => $me->name]);
+    expect((int) $decoded['user_id'])->toBe($me->id);
+    expect($decoded['user_info'])->toMatchArray(['id' => $me->id, 'name' => $me->name]);
 });
 
 it('rejects guests from the presence channel', function () {

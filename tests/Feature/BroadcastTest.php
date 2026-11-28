@@ -1,13 +1,12 @@
 <?php
 
+use Illuminate\Support\Facades\Event;
 use App\Events\MessageSent;
 use App\Models\Conversation;
 use App\Models\User;
-use Illuminate\Support\Facades\Broadcast;
 use Laravel\Sanctum\Sanctum;
 
 it('broadcasts MessageSent when a message is stored', function () {
-    Broadcast::fake();
 
     $me = User::factory()->create();
     $conversation = Conversation::factory()->direct()->create(['created_by' => $me->id]);
@@ -19,7 +18,7 @@ it('broadcasts MessageSent when a message is stored', function () {
         'body' => 'live message',
     ])->assertCreated();
 
-    Broadcast::assertSent(MessageSent::class, function (MessageSent $event) use ($conversation) {
+    Event::assertDispatched(MessageSent::class, function (MessageSent $event) use ($conversation) {
         return $event->message->conversation_id === $conversation->id
             && $event->broadcastWith()['body'] === 'live message';
     });

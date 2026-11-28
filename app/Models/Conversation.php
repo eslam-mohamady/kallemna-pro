@@ -26,7 +26,7 @@ class Conversation extends Model
     public function participants(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'conversation_participants')
-            ->withPivot(['role', 'joined_at'])
+            ->withPivot(['role', 'joined_at', 'muted_at'])
             ->withTimestamps();
     }
 
