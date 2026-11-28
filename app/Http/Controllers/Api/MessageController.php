@@ -16,7 +16,7 @@ class MessageController extends Controller
         $this->authorize('view', $conversation);
 
         $messages = $conversation->messages()
-            ->with('sender')
+            ->with(['sender', 'receipts'])
             ->orderByDesc('id')
             ->cursorPaginate(20);
 

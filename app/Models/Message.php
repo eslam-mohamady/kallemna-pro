@@ -36,6 +36,11 @@ class Message extends Model
         return $this->belongsTo(Conversation::class);
     }
 
+    public function receipts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(MessageReceipt::class);
+    }
+
     public function sender(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

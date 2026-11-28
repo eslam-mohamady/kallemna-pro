@@ -37,6 +37,8 @@ export function initConversation(conversationId) {
         .get('/api/conversations/' + conversationId + '/messages')
         .then((response) => {
             response.data.data.reverse().forEach(addMessage);
+            window.axios.post('/api/conversations/' + conversationId + '/receipts/delivered');
+            window.axios.post('/api/conversations/' + conversationId + '/receipts/read');
         });
 
     window.Echo.private('conversations.' + conversationId)
@@ -46,7 +48,23 @@ export function initConversation(conversationId) {
             }
         })
         .listen('MemberJoined', () => refreshMembers())
-        .listen('MemberLeft', () => refreshMembers());
+        .listen('MemberLeft', () => refreshMembers())
+        .listen('MessageDelivered', (event) => {
+            event.message_ids.forEach((id) => markTick(id, 'delivered'));
+        })
+        .listen('MessagesRead', (event) => {
+            event.message_ids.forEach((id) => markTick(id, 'read'));
+        });
+
+    function markTick(id, state) {
+        const li = list.querySelector('[data-id="' + id + '"]');
+        if (! li) {
+            return;
+        }
+        li.dataset.tick = state;
+        li.style.opacity = state === 'read' ? '1' : '0.7';
+        li.title = state;
+    }
 
     form.addEventListener('submit', (event) => {
         event.preventDefault();

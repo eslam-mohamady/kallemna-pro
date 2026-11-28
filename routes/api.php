@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ConversationController;
 use App\Http\Controllers\Api\GroupController;
 use App\Http\Controllers\Api\MessageController;
+use App\Http\Controllers\Api\ReceiptController;
 use App\Http\Controllers\Api\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +25,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::delete('/conversations/{conversation}/members/{user}', [GroupController::class, 'removeMember']);
     Route::post('/conversations/{conversation}/leave', [GroupController::class, 'leave']);
     Route::get('/conversations/{conversation}/messages', [MessageController::class, 'index']);
+    Route::post('/conversations/{conversation}/receipts/delivered', [ReceiptController::class, 'delivered']);
+    Route::post('/conversations/{conversation}/receipts/read', [ReceiptController::class, 'read']);
     Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);
     Route::put('/messages/{message}', [MessageController::class, 'update']);
     Route::delete('/messages/{message}', [MessageController::class, 'destroy']);

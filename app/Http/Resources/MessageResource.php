@@ -16,6 +16,11 @@ class MessageResource extends JsonResource
             'body' => $this->body,
             'sender' => new UserResource($this->whenLoaded('sender')),
             'edited_at' => $this->edited_at?->toIso8601String(),
+            'receipts' => $this->whenLoaded('receipts', fn () => $this->receipts->map(fn ($r) => [
+                'user_id' => $r->user_id,
+                'delivered_at' => $r->delivered_at?->toIso8601String(),
+                'read_at' => $r->read_at?->toIso8601String(),
+            ])),
             'created_at' => $this->created_at->toIso8601String(),
         ];
     }
