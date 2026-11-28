@@ -38,10 +38,10 @@ class MediaController extends Controller
         ]);
 
         if ($isImage) {
-            $thumb = $media->makeThumbnail($path);
-            if ($thumb) {
-                $message->update(['media_thumb_path' => $thumb]);
-            }
+            // Part 12: thumbnail generation moved off the request path.
+            // The message broadcasts immediately; the thumbnail follows and
+            // appears on the next render (documented trade-off).
+            \App\Jobs\GenerateThumbnail::dispatch($message)->onQueue('default');
         }
 
         $message->load(['sender', 'receipts']);

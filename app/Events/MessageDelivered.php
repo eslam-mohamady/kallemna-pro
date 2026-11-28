@@ -4,10 +4,10 @@ namespace App\Events;
 
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 
-class MessageDelivered implements ShouldBroadcastNow
+class MessageDelivered implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets;
 
@@ -17,6 +17,11 @@ class MessageDelivered implements ShouldBroadcastNow
         public array $messageIds,
         public int $recipientId,
     ) {}
+
+    public function onQueue(): string
+    {
+        return 'broadcasts';
+    }
 
     public function broadcastOn(): array
     {

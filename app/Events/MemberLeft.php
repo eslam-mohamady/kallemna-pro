@@ -5,10 +5,10 @@ namespace App\Events;
 use App\Models\Conversation;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcastNow;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 
-class MemberLeft implements ShouldBroadcastNow
+class MemberLeft implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets;
 
@@ -17,6 +17,11 @@ class MemberLeft implements ShouldBroadcastNow
         public int $memberId,
         public string $memberName,
     ) {}
+
+    public function onQueue(): string
+    {
+        return 'broadcasts';
+    }
 
     public function broadcastOn(): array
     {
