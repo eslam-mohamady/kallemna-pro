@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\MessageResource;
+use App\Events\MessageSent;
 use App\Models\Conversation;
 use App\Models\Message;
 use Illuminate\Http\Request;
@@ -38,7 +39,7 @@ class MessageController extends Controller
 
         $message->load('sender');
 
-        // Part 6 broadcasts this message over Reverb in real time.
+        broadcast(new MessageSent($message))->toOthers();
 
         return (new MessageResource($message))
             ->response()
