@@ -24,7 +24,7 @@ class ConversationController extends Controller
 
     public function show(Request $request, Conversation $conversation)
     {
-        abort_unless($conversation->hasParticipant($request->user()->id), 403);
+        $this->authorize('view', $conversation);
 
         $conversation->load(['participants', 'latestMessage.sender']);
 
