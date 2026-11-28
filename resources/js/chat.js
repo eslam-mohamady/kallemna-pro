@@ -33,6 +33,7 @@ export function initConversation(conversationId) {
             li.textContent = message.sender.name + ': ' + message.body;
         }
         list.appendChild(li);
+        return li;
     }
 
     function refreshMembers() {
@@ -106,6 +107,8 @@ export function initConversation(conversationId) {
         });
     });
 
+    setupNotifications(conversationId);
+
     form.addEventListener('submit', (event) => {
         event.preventDefault();
         window.axios
@@ -117,4 +120,79 @@ export function initConversation(conversationId) {
                 input.value = '';
             });
     });
+}
+
+// Part 13: notifications + Web Push subscription.
+function setupNotifications(conversationId) {
+    const bell = document.getElementById('notif-bell');
+    const badge = document.getElementById('notif-badge');
+    const muteButton = document.getElementById('mute-button');
+
+    function refreshBadge() {
+        window.axios.get('/api/notifications').then((response) => {
+            const count = response.data.unread_count;
+            badge.textContent = count;
+            badge.style.display = count > 0 ? 'inline-block' : 'none';
+        });
+    }
+
+    // Live badge updates: notifications also arrive over a private
+    // per-user channel created by Laravel's broadcast notification channel.
+    if (window.Echo && window.currentUserId) {
+        window.Echo.private('App.Models.User.' + window.currentUserId)
+            .notification(() => {
+                refreshBadge();
+            });
+    }
+
+    bell.addEventListener('click', () => {
+        window.axios.post('/api/notifications/read-all').then(refreshBadge);
+    });
+
+    muteButton.addEventListener('click', () => {
+        const muted = muteButton.dataset.muted === '1';
+        window.axios
+            .post('/api/conversations/' + conversationId + '/mute', { muted: ! muted })
+            .then(() => {
+                muteButton.dataset.muted = muted ? '0' : '1';
+                muteButton.textContent = muted ? 'Mute' : 'Unmute';
+            });
+    });
+
+    // Web Push: register the service worker and subscribe with VAPID.
+    // Browser Push API demo, not native FCM/APNs.
+    if ('serviceWorker' in navigator && 'PushManager' in window) {
+        navigator.serviceWorker.register('/sw.js').then((registration) => {
+            return navigator.serviceWorker.ready.then(() => {
+                return registration.pushManager.getSubscription().then((existing) => {
+                    if (existing) {
+                        return;
+                    }
+                    return window.axios.get('/api/push/vapid-key').then((response) => {
+                        return registration.pushManager.subscribe({
+                            userVisibleOnly: true,
+                            applicationServerKey: urlBase64ToUint8Array(response.data.key),
+                        });
+                    });
+                }).then((subscription) => {
+                    if (subscription) {
+                        window.axios.post('/api/push/subscribe', subscription.toJSON());
+                    }
+                });
+            });
+        });
+    }
+
+    refreshBadge();
+}
+
+function urlBase64ToUint8Array(base64String) {
+    const padding = '='.repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) {
+        outputArray[i] = rawData.charCodeAt(i);
+    }
+    return outputArray;
 }

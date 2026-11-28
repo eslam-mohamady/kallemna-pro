@@ -9,6 +9,11 @@
 <body class="antialiased p-6">
     <h1>Conversation {{ $conversation->id }}</h1>
 
+    <div id="notif-bar" style="margin-bottom: 12px;">
+        <button id="notif-bell">Notifications <span id="notif-badge" style="display:none; background:#c00; color:#fff; border-radius:10px; padding:0 6px;"></span></button>
+        <button id="mute-button" data-muted="0">Mute</button>
+    </div>
+
     <div id="login-box">
         <label>API token (from /api/auth/login):
             <input id="token-input" size="60">

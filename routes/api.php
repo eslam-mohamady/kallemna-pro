@@ -30,6 +30,15 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/conversations/{conversation}/receipts/read', [ReceiptController::class, 'read']);
     Route::post('/conversations/{conversation}/messages', [MessageController::class, 'store']);
     Route::post('/conversations/{conversation}/media', [MediaController::class, 'store']);
+    Route::post('/conversations/{conversation}/mute', [ConversationController::class, 'mute']);
+    Route::get('/notifications', [\App\Http\Controllers\Api\NotificationController::class, 'index']);
+    Route::post('/notifications/{id}/read', [\App\Http\Controllers\Api\NotificationController::class, 'markRead']);
+    Route::post('/notifications/read-all', [\App\Http\Controllers\Api\NotificationController::class, 'markAllRead']);
+    Route::get('/push/vapid-key', function () {
+        return response()->json(['key' => config('services.webpush.vapid_public_key')]);
+    });
+    Route::post('/push/subscribe', [\App\Http\Controllers\Api\PushSubscriptionController::class, 'store']);
+    Route::post('/push/unsubscribe', [\App\Http\Controllers\Api\PushSubscriptionController::class, 'destroy']);
     Route::put('/messages/{message}', [MessageController::class, 'update']);
     Route::delete('/messages/{message}', [MessageController::class, 'destroy']);
 });

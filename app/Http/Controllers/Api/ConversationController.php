@@ -97,4 +97,19 @@ class ConversationController extends Controller
             ->response()
             ->setStatusCode(201);
     }
+
+    public function mute(Request $request, Conversation $conversation)
+    {
+        $this->authorize('view', $conversation);
+
+        $validated = $request->validate([
+            'muted' => ['required', 'boolean'],
+        ]);
+
+        $conversation->participants()->updateExistingPivot($request->user()->id, [
+            'muted_at' => $validated['muted'] ? now() : null,
+        ]);
+
+        return response()->json(['muted' => $validated['muted']]);
+    }
 }

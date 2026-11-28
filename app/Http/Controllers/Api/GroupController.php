@@ -103,5 +103,7 @@ class GroupController extends Controller
         $message->load('sender');
 
         broadcast(new MessageSent($message))->toOthers();
+
+        \App\Jobs\SendChatNotification::dispatch($message);
     }
 }

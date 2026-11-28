@@ -41,6 +41,8 @@ class MessageController extends Controller
 
         broadcast(new MessageSent($message))->toOthers();
 
+        \App\Jobs\SendChatNotification::dispatch($message);
+
         return (new MessageResource($message))
             ->response()
             ->setStatusCode(201);
