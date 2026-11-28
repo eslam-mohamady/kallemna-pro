@@ -7,9 +7,29 @@ export function initConversation(conversationId) {
     function addMessage(message) {
         const li = document.createElement('li');
         li.dataset.id = message.id;
-        li.textContent = message.sender.name + ': ' + message.body;
+        if (message.type === 'system') {
+            li.style.fontStyle = 'italic';
+            li.style.color = '#666';
+            li.textContent = message.body;
+        } else {
+            li.textContent = message.sender.name + ': ' + message.body;
+        }
         list.appendChild(li);
     }
+
+    function refreshMembers() {
+        window.axios
+            .get('/api/conversations/' + conversationId)
+            .then((response) => {
+                const box = document.getElementById('members');
+                if (! box) {
+                    return;
+                }
+                box.textContent = 'Members: ' + response.data.participants.map((u) => u.name).join(', ');
+            });
+    }
+
+    refreshMembers();
 
     window.axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;
 
@@ -24,7 +44,9 @@ export function initConversation(conversationId) {
             if (! list.querySelector('[data-id="' + event.id + '"]')) {
                 addMessage(event);
             }
-        });
+        })
+        .listen('MemberJoined', () => refreshMembers())
+        .listen('MemberLeft', () => refreshMembers());
 
     form.addEventListener('submit', (event) => {
         event.preventDefault();

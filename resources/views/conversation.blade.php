@@ -16,6 +16,7 @@
         <button id="save-token">Save</button>
     </div>
 
+    <p id="members"></p>
     <ul id="messages"></ul>
 
     <form id="send-form">
