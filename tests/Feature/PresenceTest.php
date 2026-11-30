@@ -23,7 +23,7 @@ it('rejects guests from the presence channel', function () {
     $this->postJson('/broadcasting/auth', [
         'socket_id' => '123.456',
         'channel_name' => 'presence-presence-online',
-    ])->assertForbidden();
+    ])->assertUnauthorized();
 });
 
 it('stamps last_seen_at on api activity', function () {
@@ -44,4 +44,18 @@ it('does not restamp last_seen_at more than once per minute', function () {
     $this->getJson('/api/me')->assertOk();
 
     expect($me->fresh()->last_seen_at->diffInSeconds(now()))->toBeGreaterThan(25);
+});
+
+it('authorizes a private conversation channel with a real bearer token (what the browser sends)', function () {
+    $me = User::factory()->create();
+    $other = User::factory()->create();
+    $conversation = \App\Models\Conversation::create(['type' => 'direct', 'created_by' => $me->id]);
+    $conversation->participants()->attach([$me->id, $other->id]);
+    $token = $me->createToken('browser')->plainTextToken;
+
+    $this->withHeader('Authorization', 'Bearer '.$token)
+        ->postJson('/broadcasting/auth', [
+            'socket_id' => '123.456',
+            'channel_name' => 'private-conversations.'.$conversation->id,
+        ])->assertOk();
 });

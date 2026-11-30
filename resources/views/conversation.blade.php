@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Kallimna Pro - Conversation {{ $conversation->id }}</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/conversation.js'])
 </head>
 <body class="antialiased p-6">
     <h1>Conversation {{ $conversation->id }}</h1>
@@ -53,14 +53,12 @@
                 return;
             }
 
-            const { initConversation } = await import('../../resources/js/chat.js');
+            const { initConversation, initTyping, initPresence } = window.kallemna;
             initConversation({{ $conversation->id }});
 
-            const { initTyping } = await import('../../resources/js/typing.js');
             const me = await window.axios.get('/api/me');
             initTyping({{ $conversation->id }}, me.data.id, me.data.name);
 
-            const { initPresence } = await import('../../resources/js/presence.js');
             initPresence((users) => {
                 document.getElementById('online').textContent =
                     'Online now: ' + (users.length ? users.map((u) => u.name).join(', ') : 'nobody');

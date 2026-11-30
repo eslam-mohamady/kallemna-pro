@@ -16,7 +16,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Bearer-token auth for /broadcasting/auth; the channel rules live in routes/channels.php.
         Broadcast::routes(['middleware' => ['auth:sanctum']]);
+        require base_path('routes/channels.php');
 
         // Part 14: per-user rate limits on write-heavy chat endpoints.
         RateLimiter::for('chat-messages', function ($request) {

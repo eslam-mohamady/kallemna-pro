@@ -1,5 +1,6 @@
 export function initConversation(conversationId) {
     const token = localStorage.getItem('token');
+    window.axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;
     const list = document.getElementById('messages');
     const form = document.getElementById('send-form');
     const input = document.getElementById('body');
@@ -49,8 +50,6 @@ export function initConversation(conversationId) {
     }
 
     refreshMembers();
-
-    window.axios.defaults.headers.common['Authorization'] = 'Bearer ' + token;
 
     window.axios
         .get('/api/conversations/' + conversationId + '/messages')
@@ -238,7 +237,7 @@ function setupNotifications(conversationId) {
                     }
                 });
             });
-        });
+        }).catch((error) => console.warn('Web Push disabled:', error.message));
     }
 
     refreshBadge();
